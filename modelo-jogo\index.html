@@ -1,48 +1,169 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RITMAT! - Fliperama de Matemática</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+  <main class="fliperama-container">
+    <!-- Cabeçalho com placar, rodada e controles -->
+    <header class="painel-topo">
+      <div class="titulo-area">
+        <h1>RITMAT!</h1>
+        <span class="badge-arcade">ARCADE 8C</span>
       </div>
-    </div>
+      
+      <div class="status-jogo" aria-live="polite">
+        <div class="status-item">
+          <span class="rotulo">VIDAS</span>
+          <span id="valor-vidas" class="valor destaque-vida">10</span>
+        </div>
+        <div class="status-item">
+          <span class="rotulo">RODADA</span>
+          <span id="valor-rodada" class="valor">1/5</span>
+        </div>
+        <div class="status-item">
+          <span class="rotulo">PONTOS</span>
+          <span id="valor-pontos" class="valor destaque-ponto">0</span>
+        </div>
+      </div>
 
-    <script src="game.js"></script>
-  </body>
+      <div class="controles-topo">
+        <button id="btn-som" type="button" class="btn-icone" aria-label="Alternar som da batida" title="Som da batida">🔊</button>
+        <button id="btn-tema" type="button" class="btn-icone" aria-label="Alternar tema claro e escuro" title="Mudar tema">☀️</button>
+      </div>
+    </header>
+
+    <!-- Tela Inicial de Configuração -->
+    <section id="tela-inicio" class="tela ativa">
+      <div class="cartao-config">
+        <h2>PREPARE-SE PARA O RITMO!</h2>
+        <p class="instrucao-curta">Resolva as contas antes que toquem a linha vermelha. Siga a batida!</p>
+
+        <div class="grupo-opcao">
+          <span class="titulo-opcao">1. Escolha o Nível (Quantidade de contas):</span>
+          <div class="botoes-escolha" role="group" aria-label="Escolha o nível">
+            <button type="button" class="btn-opcao selecionado" data-nivel="facil">
+              <strong>Fácil</strong>
+              <span>1 conta por vez • 10 contas • 10 vidas</span>
+            </button>
+            <button type="button" class="btn-opcao" data-nivel="medio">
+              <strong>Médio</strong>
+              <span>2 contas juntas • 20 contas • 5 vidas</span>
+            </button>
+            <button type="button" class="btn-opcao" data-nivel="dificil">
+              <strong>Difícil</strong>
+              <span>3 contas juntas • 30 contas • 3 vidas</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grupo-opcao">
+          <span class="titulo-opcao">2. Escolha a Velocidade do Ritmo:</span>
+          <div class="botoes-escolha" role="group" aria-label="Escolha a velocidade">
+            <button type="button" class="btn-opcao selecionado" data-velocidade="lenta">
+              <strong>Lenta</strong>
+              <span>Ritmo calmo para treinar</span>
+            </button>
+            <button type="button" class="btn-opcao" data-velocidade="media">
+              <strong>Média</strong>
+              <span>Batida animada</span>
+            </button>
+            <button type="button" class="btn-opcao" data-velocidade="rapida">
+              <strong>Rápida</strong>
+              <span>Desafio turbo!</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-comecar" type="button" class="btn-principal">INICIAR JOGO ▶</button>
+      </div>
+    </section>
+
+    <!-- Tela Principal do Jogo -->
+    <section id="tela-jogo" class="tela" hidden>
+      <!-- Barra visual de ritmo (pulso da batida) -->
+      <div class="barra-ritmo-container" aria-hidden="true">
+        <div id="pulso-ritmo" class="pulso-ritmo"></div>
+      </div>
+
+      <!-- Arena onde as contas caem -->
+      <div id="arena-contas" class="arena-contas" aria-label="Área onde as contas caem">
+        <div class="faixas-fundo" aria-hidden="true">
+          <div class="faixa"></div>
+          <div class="faixa"></div>
+          <div class="faixa"></div>
+        </div>
+        <!-- As caixas de contas serão inseridas aqui pelo JavaScript -->
+        <div id="camada-blocos" class="camada-blocos"></div>
+        <div class="linha-perigo" aria-hidden="true">
+          <span>LINHA LIMITE</span>
+        </div>
+      </div>
+
+      <!-- Mensagem educativa explicando o acerto ou erro -->
+      <div id="painel-feedback" class="painel-feedback neutro" role="status" aria-live="polite">
+        Digite o resultado de qualquer conta na tela e envie!
+      </div>
+
+      <!-- Área de resposta (funciona com teclado físico ou botões na tela) -->
+      <form id="form-resposta" class="area-resposta" autocomplete="off">
+        <label for="campo-resposta" class="sr-only">Digite o número da resposta</label>
+        <input 
+          id="campo-resposta" 
+          type="number" 
+          inputmode="numeric" 
+          placeholder="Resposta..." 
+          aria-label="Digite o resultado da conta"
+        >
+        <button type="submit" id="btn-enviar" class="btn-enviar">OK ✓</button>
+      </form>
+
+      <!-- Teclado numérico grande para celular -->
+      <div class="teclado-celular" aria-label="Teclado numérico">
+        <button type="button" class="btn-tecla" data-tecla="1">1</button>
+        <button type="button" class="btn-tecla" data-tecla="2">2</button>
+        <button type="button" class="btn-tecla" data-tecla="3">3</button>
+        <button type="button" class="btn-tecla" data-tecla="4">4</button>
+        <button type="button" class="btn-tecla" data-tecla="5">5</button>
+        <button type="button" class="btn-tecla" data-tecla="6">6</button>
+        <button type="button" class="btn-tecla" data-tecla="7">7</button>
+        <button type="button" class="btn-tecla" data-tecla="8">8</button>
+        <button type="button" class="btn-tecla" data-tecla="9">9</button>
+        <button type="button" class="btn-tecla btn-apagar" data-tecla="apagar" aria-label="Apagar número">⌫</button>
+        <button type="button" class="btn-tecla" data-tecla="0">0</button>
+        <button type="button" class="btn-tecla btn-ok-teclado" data-tecla="enviar">OK</button>
+      </div>
+    </section>
+
+    <!-- Tela Final (Vitória ou Fim de Jogo) -->
+    <section id="tela-fim" class="tela" hidden>
+      <div class="cartao-fim">
+        <h2 id="titulo-fim">FIM DE JOGO!</h2>
+        <p id="mensagem-fim" class="mensagem-fim">Você completou o desafio!</p>
+        
+        <div class="resumo-final">
+          <div class="dado-final">
+            <span>Pontuação Final</span>
+            <strong id="final-pontos">0</strong>
+          </div>
+          <div class="dado-final">
+            <span>Contas Resolvidas</span>
+            <strong id="final-acertos">0 / 10</strong>
+          </div>
+          <div class="dado-final">
+            <span>Vidas Restantes</span>
+            <strong id="final-vidas">0</strong>
+          </div>
+        </div>
+
+        <button id="btn-jogar-novamente" type="button" class="btn-principal">JOGAR NOVAMENTE ↻</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>

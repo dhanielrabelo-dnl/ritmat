@@ -1,38 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Capa de modelo de jogo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b1120" />
-      <stop offset="1" stop-color="#1e3a8a" />
+    <linearGradient id="fundoArcade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#120d24" />
+      <stop offset="100%" stop-color="#24174d" />
     </linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.07" />
-    </pattern>
+    <linearGradient id="barraNeon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00f5d4" />
+      <stop offset="50%" stop-color="#ff2a85" />
+      <stop offset="100%" stop-color="#fee440" />
+    </linearGradient>
   </defs>
 
-  <rect width="800" height="450" fill="url(#bg)" />
-  <rect width="800" height="450" fill="url(#grid)" />
-  <circle cx="690" cy="60" r="150" fill="#3b82f6" opacity="0.2" />
+  
+  <rect width="1280" height="720" fill="url(#fundoArcade)" />
 
-  <g font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
-    <text x="56" y="72" fill="#93c5fd" font-size="15" font-weight="800" letter-spacing="4">JOGOS VR</text>
-
-    <g transform="translate(520 130)">
-      <circle cx="90" cy="90" r="86" fill="none" stroke="#334155" stroke-width="14" />
-      <circle cx="90" cy="90" r="56" fill="none" stroke="#f59e0b" stroke-width="14" />
-      <circle cx="90" cy="90" r="26" fill="#3b82f6" />
-      <circle cx="90" cy="90" r="8" fill="#ffffff" />
-    </g>
-
-    <text x="56" y="280" fill="#ffffff" font-size="54" font-weight="900" letter-spacing="-1.5">Seu jogo aqui</text>
-    <text x="58" y="320" fill="#bfdbfe" font-size="19" font-weight="600">Copie esta pasta, troque o conteúdo e entregue.</text>
-
-    <g transform="translate(58 352)">
-      <rect width="128" height="34" rx="17" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.2" />
-      <text x="64" y="22" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">pasta-modelo</text>
-    </g>
-    <g transform="translate(198 352)">
-      <rect width="150" height="34" rx="17" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.2" />
-      <text x="75" y="22" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">HTML + CSS + JS</text>
-    </g>
+  
+  <g stroke="#00f5d4" stroke-opacity="0.2" stroke-width="2">
+    <line x1="0" y1="540" x2="1280" y2="540" />
+    <line x1="0" y1="590" x2="1280" y2="590" />
+    <line x1="0" y1="650" x2="1280" y2="650" />
+    <line x1="200" y1="500" x2="40" y2="720" />
+    <line x1="420" y1="500" x2="340" y2="720" />
+    <line x1="640" y1="500" x2="640" y2="720" />
+    <line x1="860" y1="500" x2="940" y2="720" />
+    <line x1="1080" y1="500" x2="1240" y2="720" />
   </g>
+
+  
+  <rect x="36" y="36" width="1208" height="648" rx="28" fill="none" stroke="#00f5d4" stroke-width="6" />
+  <rect x="52" y="52" width="1176" height="616" rx="20" fill="none" stroke="#ff2a85" stroke-width="3" />
+
+  
+  <rect x="220" y="90" width="240" height="440" rx="12" fill="#0b0817" fill-opacity="0.6" stroke="#00f5d4" stroke-opacity="0.3" stroke-width="2" />
+  <rect x="520" y="90" width="240" height="440" rx="12" fill="#0b0817" fill-opacity="0.6" stroke="#00f5d4" stroke-opacity="0.3" stroke-width="2" />
+  <rect x="820" y="90" width="240" height="440" rx="12" fill="#0b0817" fill-opacity="0.6" stroke="#00f5d4" stroke-opacity="0.3" stroke-width="2" />
+
+  
+  <g font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="38" text-anchor="middle">
+    <rect x="255" y="130" width="170" height="72" rx="14" fill="#1d163b" stroke="#fee440" stroke-width="4" />
+    <text x="340" y="179" fill="#ffffff">3 × 3</text>
+
+    <rect x="555" y="105" width="170" height="72" rx="14" fill="#1d163b" stroke="#00f5d4" stroke-width="4" />
+    <text x="640" y="154" fill="#ffffff">6 ÷ 2</text>
+
+    <rect x="855" y="150" width="170" height="72" rx="14" fill="#1d163b" stroke="#ff2a85" stroke-width="4" />
+    <text x="940" y="199" fill="#ffffff">1 + 1</text>
+  </g>
+
+  
+  <rect x="330" y="275" width="620" height="175" rx="22" fill="#120d24" stroke="url(#barraNeon)" stroke-width="6" />
+  <text x="640" y="382" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="112" letter-spacing="8" text-anchor="middle" fill="#ff2a85">RITMAT!</text>
+  <text x="634" y="376" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="112" letter-spacing="8" text-anchor="middle" fill="#fee440">RITMAT!</text>
+
+  
+  <text x="640" y="426" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="24" letter-spacing="3" text-anchor="middle" fill="#00f5d4">FLIPERAMA DE CÁLCULO RÁPIDO</text>
+
+  
+  <rect x="240" y="565" width="800" height="22" rx="11" fill="#0b0817" stroke="#00f5d4" stroke-width="3" />
+  <rect x="246" y="571" width="540" height="10" rx="5" fill="url(#barraNeon)" />
+
+  <text x="640" y="632" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#c7c2e0">MATEMÁTICA • TURMA 8C • DHANIEL</text>
 </svg>
