@@ -6,22 +6,31 @@
 // Configurações de cada nível escolhido na tela inicial
 const CONFIG_NIVEIS = {
   facil: {
-    simultaneas: 1,      // Quantas contas caem ao mesmo tempo
-    totalContas: 10,     // Total de contas para vencer
-    vidasIniciais: 10,   // Quantas vidas o jogador começa
-    totalRodadas: 5      // Dividido em 5 rodadas (2 contas por rodada)
+    simultaneas: 1,        // Quantas contas caem ao mesmo tempo
+    totalContas: 10,       // Total de contas para vencer
+    vidasIniciais: 10,     // Quantas vidas o jogador começa
+    totalRodadas: 5,       // Dividido em 5 rodadas (2 contas por rodada)
+    multiplicadorQueda: 0.5, // Cai duas vezes mais devagar no fácil
+    minNumero: 0,
+    maxNumero: 50
   },
   medio: {
     simultaneas: 2,
     totalContas: 20,
     vidasIniciais: 5,
-    totalRodadas: 10     // Dividido em 10 rodadas (2 contas por rodada)
+    totalRodadas: 10,      // Dividido em 10 rodadas (2 contas por rodada)
+    multiplicadorQueda: 1,
+    minNumero: 10,
+    maxNumero: 300
   },
   dificil: {
     simultaneas: 3,
     totalContas: 30,
     vidasIniciais: 3,
-    totalRodadas: 10     // Dividido em 10 rodadas (3 contas por rodada)
+    totalRodadas: 10,      // Dividido em 10 rodadas (3 contas por rodada)
+    multiplicadorQueda: 1,
+    minNumero: 10,
+    maxNumero: 1000
   }
 };
 
@@ -189,9 +198,16 @@ function numeroAleatorio(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Cria uma conta que fica um pouco mais desafiadora conforme a rodada sobe
+// Cria uma conta respeitando a faixa de números de cada nível e subindo aos poucos
 function gerarContaMatematica() {
+  const configNivel = CONFIG_NIVEIS[estado.nivel];
+  const min = configNivel.minNumero;
+  const max = configNivel.maxNumero;
+
+  // Faz o teto crescer gradualmente da metade até o máximo ao longo das rodadas
   const progresso = estado.rodadaAtual / estado.totalRodadas;
+  const tetoAtual = Math.max(min + 5, Math.round(min + (max - min) * (0.4 + 0.6 * progresso)));
+
   const operacoes = ["+", "-", "*", "/"];
   const operacao = operacoes[numeroAleatorio(0, operacoes.length - 1)];
 
@@ -202,31 +218,34 @@ function gerarContaMatematica() {
   let explicacao = "";
 
   if (operacao === "+") {
-    const maximo = progresso < 0.5 ? 12 : 35;
-    a = numeroAleatorio(1, maximo);
-    b = numeroAleatorio(1, maximo);
+    a = numeroAleatorio(min, tetoAtual);
+    b = numeroAleatorio(min, tetoAtual);
     resultado = a + b;
     textoConta = `${a} + ${b}`;
     explicacao = `Somando ${a} com ${b}, chegamos a ${resultado}.`;
   } else if (operacao === "-") {
-    const maximo = progresso < 0.5 ? 15 : 40;
-    a = numeroAleatorio(2, maximo);
-    b = numeroAleatorio(1, a); // Garante resultado positivo ou zero
+    a = numeroAleatorio(min, tetoAtual);
+    b = numeroAleatorio(min, a); // Garante que o resultado nunca seja negativo
     resultado = a - b;
     textoConta = `${a} - ${b}`;
     explicacao = `Tirando ${b} de ${a}, sobram ${resultado}.`;
   } else if (operacao === "*") {
-    const maximo = progresso < 0.5 ? 5 : 9;
-    a = numeroAleatorio(2, maximo);
-    b = numeroAleatorio(2, maximo);
+    // Mantém os dois números e o produto dentro da faixa do nível
+    const minFator = Math.max(2, min);
+    const maxFator = Math.max(minFator + 2, Math.floor(Math.sqrt(tetoAtual)));
+    a = numeroAleatorio(minFator, maxFator);
+    b = numeroAleatorio(2, Math.max(2, Math.floor(tetoAtual / a)));
     resultado = a * b;
     textoConta = `${a} × ${b}`;
     explicacao = `${a} vezes ${b} é igual a ${resultado}.`;
   } else {
-    // Na divisão, criamos primeiro o resultado para dar sempre conta exata!
-    const maximo = progresso < 0.5 ? 5 : 9;
-    b = numeroAleatorio(2, maximo);
-    resultado = numeroAleatorio(2, maximo);
+    // Cria a divisão a partir da multiplicação para dar sempre conta exata dentro da faixa
+    const minDivisor = Math.max(2, min);
+    const maxDivisor = Math.max(minDivisor + 2, Math.floor(Math.sqrt(tetoAtual)));
+    b = numeroAleatorio(minDivisor, maxDivisor);
+    const maxQuociente = Math.max(2, Math.floor(tetoAtual / b));
+    const minQuociente = Math.min(maxQuociente, Math.max(1, Math.ceil(min / b)));
+    resultado = numeroAleatorio(minQuociente, maxQuociente);
     a = b * resultado;
     textoConta = `${a} ÷ ${b}`;
     explicacao = `${a} dividido por ${b} dá ${resultado} (pois ${b} × ${resultado} = ${a}).`;
@@ -386,6 +405,7 @@ function cicloDoJogo(tempoAtual) {
   const deltaSegundos = (tempoAtual - estado.ultimoTempoFrame) / 1000;
   estado.ultimoTempoFrame = tempoAtual;
 
+  const configNivel = CONFIG_NIVEIS[estado.nivel];
   const configVel = CONFIG_VELOCIDADES[estado.velocidade];
   const intervaloBatida = 60 / configVel.bpm;
 
@@ -411,9 +431,9 @@ function cicloDoJogo(tempoAtual) {
     criarNovaCaixaConta();
   }
 
-  // Aumenta levemente a velocidade de queda conforme as rodadas avançam
+  // Aumenta levemente a velocidade conforme as rodadas avançam e aplica o ajuste do nível Fácil
   const bonusVelocidadeRodada = (estado.rodadaAtual - 1) * 2.2;
-  const velocidadeAtual = configVel.velocidadeBase + bonusVelocidadeRodada;
+  const velocidadeAtual = (configVel.velocidadeBase + bonusVelocidadeRodada) * configNivel.multiplicadorQueda;
 
   // Limite onde fica a linha vermelha no fundo da arena
   const alturaLimite = arenaContas.clientHeight - 66;
